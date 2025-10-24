@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ders Çalışma Programı Hazırlama Aracı</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --light-color: #f0f4f8;
+            --border-color: #ddd;
+            --success-color: #5cb85c;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+        }
+        
+        h1:after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 25%;
+            width: 50%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, var(--primary-color), transparent);
+        }
+        
+        .description {
+            color: #666;
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            margin-bottom: 20px;
+        }
+        
+        .class-selectors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+            justify-content: center;
+        }
+        
+        .selector-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: clamp(0.9rem, 2vw, 1rem);
+        }
+        
+        select, input, button {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            transition: all 0.2s ease;
+            min-height: 44px;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .schedule-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .schedule {
+            display: grid;
+            grid-template-columns: 100px repeat(7, 1fr);
+            gap: 1px;
+            background-color: var(--border-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 800px;
+        }
+        
+        .time-slot, .day-header, .day-cell {
+            padding: 12px 8px;
+            background-color: white;
+            text-align: center;
+            transition: all 0.2s ease;
+            min-width: 100px;
+        }
+        
+        .day-header {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .time-slot {
+            background-color: var(--light-color);
+            font-weight: 600;
+        }
+        
+        .day-cell {
+            min-height: 80px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .day-cell:hover {
+            background-color: #f9f9f9;
+            transform: scale(1.01);
+        }
+        
+        .activity {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            word-break: break-word;
+        }
+        
+        .activity:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        
+        .activity-ödev {
+            background-color: #5cb85c;
+        }
+        
+        .activity-konu-tekrarı {
+            background-color: #f0ad4e;
+        }
+        
+        .activity-soru-çözümü {
+            background-color: #d9534f;
+        }
+        
+        .activity-sınava-hazırlık {
+            background-color: #5bc0de;
+        }
+        
+        .activity-kitap-okuma {
+            background-color: #9b59b6;
+        }
+        
+        .activity-yks-hazırlık {
+            background-color: #34495e;
+        }
+        
+        .activity-serbest-zaman-değerlendirme {
+            background-color: #16a085;
+        }
+        
+        .activity-araştırma-yapma {
+            background-color: #e67e22;
+        }
+        
+        .empty-slot {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-style: italic;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons button {
+            flex: 1 1 150px;
+            min-width: 150px;
+        }
+        
+        .btn-print {
+            background-color: #5cb85c;
+        }
+        
+        .btn-download {
+            background-color: #5bc0de;
+        }
+        
+        .btn-bw {
+            background-color: #333;
+        }
+        
+        .btn-reset {
+            background-color: #d9534f;
+        }
+        
+        .btn-save, .btn-load {
+            background-color: #f0ad4e;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            transform: translateY(-20px);
+            animation: slideDown 0.3s ease forwards;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal h3 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .form-actions button {
+            flex: 1;
+            min-width: 80px;
+        }
+        
+@media (max-width: 768px) {
+  .container {
+    padding: 10px;
+  }
+  
+  .schedule-container {
+    overflow-x: auto;
+    font-size: 0.8rem;
+  }
+  
+  .action-buttons button {
+    flex: 1 1 calc(50% - 10px); /* Butonları 2'li sıra yapar */
+  }
+  
+  .modal-content {
+    width: 95%;
+    padding: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .action-buttons button {
+    flex: 1 1 100%; /* Butonları alt alta sıralar */
+  }
+  
+  .class-selectors, .controls {
+    gap: 8px;
+  }
+  
+  select, input, button {
+    padding: 10px;
+    font-size: 16px; /* iOS'da yakınlaştırmayı önler */
+  }
+}
+            
+            .schedule {
+                grid-template-columns: 80px repeat(7, 1fr);
+                font-size: 0.85rem;
+                min-width: 700px;
+            }
+            
+            .time-slot, .day-header, .day-cell {
+                padding: 8px 4px;
+                min-width: 80px;
+            }
+            
+            .activity {
+                font-size: 0.75rem;
+                padding: 4px;
+            }
+            
+            .action-buttons {
+                gap: 8px;
+            }
+            
+            .action-buttons button {
+                flex: 1 1 120px;
+                min-width: 120px;
+                font-size: 0.9rem;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .schedule {
+                grid-template-columns: 70px repeat(7, 1fr);
+                min-width: 600px;
+            }
+            
+            .time-slot, .day-header, .day-cell {
+                padding: 6px 3px;
+                min-width: 70px;
+                font-size: 0.8rem;
+            }
+            
+            .activity {
+                font-size: 0.7rem;
+            }
+            
+            .action-buttons button {
+                flex: 1 1 100%;
+                margin-bottom: 5px;
+            }
+        }
+        
+        /* Print Styles - TAMAMEN YENİLENDİ */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            .schedule-container, .schedule-container * {
+                visibility: visible;
+            }
+            
+            .schedule-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .schedule {
+                width: 100%;
+                box-shadow: none;
+                border: 1px solid #000;
+                min-width: auto;
+            }
+            
+            .activity {
+                background-color: #f0f0f0 !important;
+                color: #000 !important;
+                border: 1px solid #000;
+            }
+            
+            .day-header, .time-slot {
+                background-color: #e0e0e0 !important;
+                color: #000 !important;
+                border: 1px solid #000;
+            }
+            
+            .day-cell {
+                border: 1px solid #000;
+            }
+            
+            .container {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+                max-width: 100%;
+            }
+            
+            .action-buttons, .controls, .class-selectors, header, .modal, .notification {
+                display: none !important;
+            }
+        }
+        
+        /* Siyah Beyaz Yazdırma için */
+        .bw-print .schedule-container {
+            filter: grayscale(100%);
+        }
+        
+        /* Animasyonlar için ek sınıflar */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Bildirim için stil */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--success-color);
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            max-width: calc(100vw - 40px);
+            word-break: break-word;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        /* Mobilde daha iyi dokunma deneyimi için */
+        @media (hover: none) {
+            .day-cell:hover {
+                transform: none;
+            }
+            
+            .activity:hover {
+                transform: none;
+            }
+            
+            button:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container fade-in">
+        <header>
+            <h1>Özelleştirilebilir Ders Çalışma Programı Hazırlama Aracı</h1>
+            <p class="description">9, 10, 11 ve 12. sınıflar ile tüm şubeler için Haftalık Ders Çalışma Programınızı özelleştirin.</p>
+            
+            <div class="class-selectors">
+                <div class="selector-group">
+                    <label for="grade-select">Sınıf Seçin</label>
+                    <select id="grade-select">
+                        <option value="9">9. Sınıf</option>
+                        <option value="10">10. Sınıf</option>
+                        <option value="11">11. Sınıf</option>
+                        <option value="12">12. Sınıf</option>
+                    </select>
+                </div>
+                
+                <div class="selector-group">
+                    <label for="class-select">Şube Seçin</label>
+                    <select id="class-select">
+                        <option value="A">A Şubesi</option>
+                        <option value="B">B Şubesi</option>
+                        <option value="C">C Şubesi</option>
+                        <option value="D">D Şubesi</option>
+                        <option value="E">E Şubesi</option>
+                        <option value="F">F Şubesi</option>
+                        <option value="G">G Şubesi</option>
+                    </select>
+                </div>
+                
+                <div class="selector-group">
+                    <label for="class-name">Sınıf Adı (Otomatik)</label>
+                    <input type="text" id="class-name" readonly>
+                </div>
+            </div>
+        </header>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label for="day-select">Gün Seçin</label>
+                <select id="day-select">
+                    <option value="Pazartesi">Pazartesi</option>
+                    <option value="Salı">Salı</option>
+                    <option value="Çarşamba">Çarşamba</option>
+                    <option value="Perşembe">Perşembe</option>
+                    <option value="Cuma">Cuma</option>
+                    <option value="Cumartesi">Cumartesi</option>
+                    <option value="Pazar">Pazar</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="subject">Ders Seçin</label>
+                <select id="subject">
+                    <!-- Ders seçenekleri burada -->
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="activity-type">Çalışma Türü</label>
+                <select id="activity-type">
+                    <option value="Ödev Yapma">Ödev Yapma</option>
+                    <option value="Konu Tekrarı">Konu Tekrarı</option>
+                    <option value="Soru Çözümü">Soru Çözümü</option>
+                    <option value="Konu Tekrarı+Soru Çözümü">Konu Tekrarı+Soru Çözümü</option>
+                    <option value="Sınava Hazırlık">Sınava Hazırlık</option>
+                    <option value="Kitap Okuma">Kitap Okuma</option>
+                    <option value="YKS Hazırlık">YKS Hazırlık</option>
+                    <option value="Serbest Zaman Değerlendirme">Serbest Zaman Değerlendirme</option>
+                    <option value="Araştırma Yapma">Araştırma Yapma</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="time-slot">Saat Aralığı</label>
+                <select id="time-slot">
+                    <option value="15:30 - 16:00">15:30 - 16:00</option>
+                    <option value="16:00 - 16:30">16:00 - 16:30</option>
+                    <option value="16:30 - 17:00">16:30 - 17:00</option>
+                    <option value="17:00 - 17:30">17:00 - 17:30</option>
+                    <option value="17:30 - 18:00">17:30 - 18:00</option>
+                    <option value="18:00 - 18:30">18:00 - 18:30</option>
+                    <option value="18:30 - 19:00">18:30 - 19:00</option>
+                    <option value="19:00 - 19:30">19:00 - 19:30</option>
+                    <option value="19:30 - 20:00">19:30 - 20:00</option>
+                    <option value="20:00 - 20:30">20:00 - 20:30</option>
+                    <option value="20:30 - 21:00">20:30 - 21:00</option>
+                    <option value="21:00 - 21:30">21:00 - 21:30</option>
+                    <option value="21:30 - 22:00">21:30 - 22:00</option>
+                    <option value="22:00 - 22:30">22:00 - 22:30</option>
+                    <option value="22:30 - 23:00">22:30 - 23:00</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label>&nbsp;</label>
+                <button id="add-activity">Etkinlik Ekle</button>
+            </div>
+        </div>
+        
+        <div class="schedule-container">
+            <div class="schedule" id="weekly-schedule">
+                <!-- Haftalık program JavaScript ile oluşturulacak -->
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button id="save-schedule" class="btn-save">Programı Kaydet</button>
+            <button id="load-schedule" class="btn-load">Kayıtlı Programı Yükle</button>
+            <button id="print-schedule" class="btn-print">Yazdır</button>
+            <button id="download-schedule" class="btn-download">JPG İndir</button>
+            <button id="bw-print" class="btn-bw">Siyah Beyaz Yazdır</button>
+            <button id="reset-schedule" class="btn-reset">Programı Sıfırla</button>
+        </div>
+    </div>
+    
+    <!-- Etkinlik düzenleme modalı -->
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <h3>Etkinliği Düzenle</h3>
+            <div class="form-group">
+                <label for="edit-day">Gün</label>
+                <select id="edit-day">
+                    <option value="Pazartesi">Pazartesi</option>
+                    <option value="Salı">Salı</option>
+                    <option value="Çarşamba">Çarşamba</option>
+                    <option value="Perşembe">Perşembe</option>
+                    <option value="Cuma">Cuma</option>
+                    <option value="Cumartesi">Cumartesi</option>
+                    <option value="Pazar">Pazar</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="edit-subject">Ders</label>
+                <select id="edit-subject">
+                    <!-- Ders seçenekleri burada -->
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="edit-activity-type">Çalışma Türü</label>
+                <select id="edit-activity-type">
+                    <option value="Ödev Yapma">Ödev Yapma</option>
+                    <option value="Konu Tekrarı">Konu Tekrarı</option>
+                    <option value="Soru Çözümü">Soru Çözümü</option>
+                    <option value="Konu Tekrarı+Soru Çözümü">Konu Tekrarı+Soru Çözümü</option>
+                    <option value="Sınava Hazırlık">Sınava Hazırlık</option>
+                    <option value="Kitap Okuma">Kitap Okuma</option>
+                    <option value="YKS Hazırlık">YKS Hazırlık</option>
+                    <option value="Serbest Zaman Değerlendirme">Serbest Zaman Değerlendirme</option>
+                    <option value="Araştırma Yapma">Araştırma Yapma</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="edit-time-slot">Saat Aralığı</label>
+                <select id="edit-time-slot">
+                    <option value="15:30 - 16:00">15:30 - 16:00</option>
+                    <option value="16:00 - 16:30">16:00 - 16:30</option>
+                    <option value="16:30 - 17:00">16:30 - 17:00</option>
+                    <option value="17:00 - 17:30">17:00 - 17:30</option>
+                    <option value="17:30 - 18:00">17:30 - 18:00</option>
+                    <option value="18:00 - 18:30">18:00 - 18:30</option>
+                    <option value="18:30 - 19:00">18:30 - 19:00</option>
+                    <option value="19:00 - 19:30">19:00 - 19:30</option>
+                    <option value="19:30 - 20:00">19:30 - 20:00</option>
+                    <option value="20:00 - 20:30">20:00 - 20:30</option>
+                    <option value="20:30 - 21:00">20:30 - 21:00</option>
+                    <option value="21:00 - 21:30">21:00 - 21:30</option>
+                    <option value="21:30 - 22:00">21:30 - 22:00</option>
+                    <option value="22:00 - 22:30">22:00 - 22:30</option>
+                    <option value="22:30 - 23:00">22:30 - 23:00</option>
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <button id="save-edit">Kaydet</button>
+                <button id="delete-activity" class="btn-reset">Sil</button>
+                <button id="cancel-edit">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim mesajı -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sınıf ve şube seçicileri
+            const gradeSelect = document.getElementById('grade-select');
+            const classSelect = document.getElementById('class-select');
+            const classNameInput = document.getElementById('class-name');
+            
+            // Bildirim elementi
+            const notification = document.getElementById('notification');
+            
+            // Bildirim göster
+            function showNotification(message, type = 'success') {
+                notification.textContent = message;
+                notification.className = 'notification show';
+                if (type === 'error') {
+                    notification.style.backgroundColor = '#d9534f';
+                } else {
+                    notification.style.backgroundColor = '#5cb85c';
+                }
+                
+                setTimeout(() => {
+                    notification.className = 'notification';
+                }, 3000);
+            }
+            
+            // Haftalık program verisi - her sınıf için ayrı
+            let schedules = {};
+            
+            // Sabit saat aralıkları
+            const timeSlots = [
+                "15:30 - 16:00", "16:00 - 16:30", "16:30 - 17:00", "17:00 - 17:30",
+                "17:30 - 18:00", "18:00 - 18:30", "18:30 - 19:00", "19:00 - 19:30",
+                "19:30 - 20:00", "20:00 - 20:30", "20:30 - 21:00", "21:00 - 21:30",
+                "21:30 - 22:00", "22:00 - 22:30", "22:30 - 23:00"
+            ];
+            
+            // Ders seçeneklerini doldur
+            function populateSubjects() {
+                const subjects = {
+                    '9': [
+                        '9-Matematik', '9-Fizik', '9-Kimya', '9-Biyoloji', '9-Türk Dili ve Edebiyatı',
+                        '9-Tarih', '9-Coğrafya', '9-Felsefe', '9-Din Kültürü', '9-İngilizce',
+                        '9-Anne Çocuk Sağlığı', '9-Çocuk Ruh Sağlığı', '9-Seç. Kur\'an-i Kerim',
+                        '9-Beslenme İlkeleri ve Hijyen', '9-Halkla İlişkiler ve İletişim',
+                        '9-Halkla İlişkilerde Yazma ve Konuşma', '9-Model Analizi ve Model Geliştirme', '9-Serbest Zaman Değerlendirme', '9-YKS Hazırlık', '9-Araştırma Yapma', '9-Kitap Okuma'
+                    ],
+                    '10': [
+                        '10-Matematik', '10-Fizik', '10-Kimya', '10-Biyoloji', '10-Türk Dili ve Edebiyatı',
+                        '10-Tarih', '10-Coğrafya', '10-Felsefe', '10-Din Kültürü', '10-İngilizce',
+                        '10-Mesleki İngilizce', '10-Erken Çocukluk ve Özel Eğitimde Öz Bakım',
+                        '10-Çocuk Gelişimi', '10-Seç. Türk Düşünce Tarihi',
+                        '10-Halkla İlişkiler ve Meslek Uygulamaları', '10-Halkla İlişkiler ve Medya',
+                        '10-Mesleki Hukuk', '10-Modada Temel Sanat', '10-Serbest Zaman Değerlendirme', '10-YKS Hazırlık', '10-Araştırma Yapma', '10-Kitap Okuma'
+                    ],
+                    '11': [
+                        '11-Matematik', '11-Fizik', '11-Kimya', '11-Biyoloji', '11-Türk Dili ve Edebiyatı',
+                        '11-Tarih', '11-Coğrafya', '11-Felsefe', '11-Din Kültürü', '11-İngilizce',
+                        '11-Mesleki İngilizce', '11-Erken Çocukluk ve Özel Eğitimde Program',
+                        '11-Yetersizlik Türleri ve Kaynaştırma Eğitimi', '11-Seç. Metin Tahlilleri',
+                        '11-Seç. Sosyoloji', '11-Seç. Temel Dini Bilgiler', '11-Seç. Temel Matematik',
+                        '11-Seç. İngilizce', '11-Serbest Zaman Değerlendirme', '11-YKS Hazırlık', '11-Araştırma Yapma', '11-Kitap Okuma'
+                    ],
+                    '12': [
+                        '12-Matematik', '12-Fizik', '12-Kimya', '12-Biyoloji', '12-Türk Dili ve Edebiyatı',
+                        '12-Tarih', '12-İnkılap Tarihi ve Atatürkçülük', '12-Coğrafya', '12-Felsefe',
+                        '12-Din Kültürü', '12-İngilizce', '12-Mesleki İngilizce', '12-Seç. Çocuk Aktiviteleri',
+                        '12-Seç. Çocuk Edebiyatı', '12-Seç. İngilizce', '12-Serbest Zaman Değerlendirme', '12-YKS Hazırlık', '12-Araştırma Yapma', '12-Kitap Okuma'
+                    ]
+                };
+                
+                const subjectSelect = document.getElementById('subject');
+                const editSubjectSelect = document.getElementById('edit-subject');
+                
+                function fillSelect(select, grade) {
+                    select.innerHTML = '';
+                    subjects[grade].forEach(subject => {
+                        const option = document.createElement('option');
+                        option.value = subject;
+                        option.textContent = subject;
+                        select.appendChild(option);
+                    });
+                }
+                
+                // İlk yükleme
+                fillSelect(subjectSelect, gradeSelect.value);
+                fillSelect(editSubjectSelect, gradeSelect.value);
+                
+                // Sınıf değiştiğinde güncelle
+                gradeSelect.addEventListener('change', function() {
+                    fillSelect(subjectSelect, this.value);
+                    fillSelect(editSubjectSelect, this.value);
+                    updateClassName();
+                });
+            }
+            
+            // Sınıf adını güncelleme fonksiyonu
+            function updateClassName() {
+                const grade = gradeSelect.value;
+                const classLetter = classSelect.value;
+                classNameInput.value = `${grade}-${classLetter}`;
+                
+                // Yeni sınıf için programı yükle
+                loadScheduleForClass();
+            }
+            
+            // Seçicilerde değişiklik olduğunda sınıf adını güncelle
+            gradeSelect.addEventListener('change', updateClassName);
+            classSelect.addEventListener('change', updateClassName);
+            
+            // İlk yüklemede sınıf adını ayarla
+            updateClassName();
+            
+            // Mevcut sınıf için programı yükle
+            function loadScheduleForClass() {
+                const currentClass = classNameInput.value;
+                
+                // Eğer bu sınıf için program yoksa, boş bir program oluştur
+                if (!schedules[currentClass]) {
+                    schedules[currentClass] = {
+                        'Pazartesi': {},
+                        'Salı': {},
+                        'Çarşamba': {},
+                        'Perşembe': {},
+                        'Cuma': {},
+                        'Cumartesi': {},
+                        'Pazar': {}
+                    };
+                }
+                
+                // Programı oluştur
+                renderSchedule();
+            }
+            
+            // Haftalık programı oluştur
+            function renderSchedule() {
+                const currentClass = classNameInput.value;
+                const weeklySchedule = schedules[currentClass];
+                
+                const scheduleElement = document.getElementById('weekly-schedule');
+                scheduleElement.innerHTML = '';
+                
+                // Başlık - Sınıf bilgisi
+                const classHeader = document.createElement('div');
+                classHeader.className = 'day-header';
+                classHeader.style.gridColumn = '1 / -1';
+                classHeader.textContent = `${currentClass} Sınıfı Haftalık Ders Çalışma Programı`;
+                scheduleElement.appendChild(classHeader);
+                
+                // Zaman slotları başlığı
+                const timeHeader = document.createElement('div');
+                timeHeader.className = 'time-slot';
+                timeHeader.textContent = 'Saat';
+                scheduleElement.appendChild(timeHeader);
+                
+                // Gün başlıkları
+                const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+                days.forEach(day => {
+                    const dayHeader = document.createElement('div');
+                    dayHeader.className = 'day-header';
+                    dayHeader.textContent = day;
+                    scheduleElement.appendChild(dayHeader);
+                });
+                
+                // Zaman slotları ve gün hücreleri
+                timeSlots.forEach(timeSlot => {
+                    // Zaman slotu
+                    const timeCell = document.createElement('div');
+                    timeCell.className = 'time-slot';
+                    timeCell.textContent = timeSlot;
+                    scheduleElement.appendChild(timeCell);
+                    
+                    // Her gün için hücre
+                    days.forEach(day => {
+                        const dayCell = document.createElement('div');
+                        dayCell.className = 'day-cell';
+                        dayCell.dataset.day = day;
+                        dayCell.dataset.time = timeSlot;
+                        
+                        // Bu zaman diliminde etkinlik var mı?
+                        if (weeklySchedule[day] && weeklySchedule[day][timeSlot]) {
+                            const activity = weeklySchedule[day][timeSlot];
+                            const activityElement = document.createElement('div');
+                            const activityTypeClass = activity.type.toLowerCase().replace(/ /g, '-');
+                            activityElement.className = `activity activity-${activityTypeClass}`;
+                            activityElement.textContent = `${activity.subject} - ${activity.type}`;
+                            activityElement.dataset.day = day;
+                            activityElement.dataset.time = timeSlot;
+                            
+                            // Etkinliğe tıklama olayı
+                            activityElement.addEventListener('click', function(e) {
+                                e.stopPropagation();
+                                openEditModal(day, timeSlot);
+                            });
+                            
+                            dayCell.appendChild(activityElement);
+                        } else {
+                            const emptySlot = document.createElement('div');
+                            emptySlot.className = 'empty-slot';
+                            emptySlot.textContent = 'Boş';
+                            dayCell.appendChild(emptySlot);
+                        }
+                        
+                        // Hücreye tıklama olayı ekle
+                        dayCell.addEventListener('click', function() {
+                            openEditModal(day, timeSlot);
+                        });
+                        
+                        scheduleElement.appendChild(dayCell);
+                    });
+                });
+            }
+            
+            // Modal açma fonksiyonu
+function openEditModal(day, timeSlot) {
+  const currentClass = classNameInput.value;
+  const weeklySchedule = schedules[currentClass];
+  
+  const modal = document.getElementById('edit-modal');
+  const editDay = document.getElementById('edit-day');
+  const editSubject = document.getElementById('edit-subject');
+  const editActivityType = document.getElementById('edit-activity-type');
+  const editTimeSlot = document.getElementById('edit-time-slot');
+  
+  // Gün ve Saat değerlerini modalda otomatik olarak ayarla
+  editDay.value = day; // Tıklanan günü seç
+  editTimeSlot.value = timeSlot; // Tıklanan saat aralığını seç
+  
+  // Mevcut etkinlik bilgilerini doldur (Varsa)
+  if (weeklySchedule[day] && weeklySchedule[day][timeSlot]) {
+    const activity = weeklySchedule[day][timeSlot];
+    editSubject.value = activity.subject;
+    editActivityType.value = activity.type;
+  } else {
+    // Yeni etkinlikse varsayılan değerleri kullan
+    editSubject.value = document.getElementById('subject').value;
+    editActivityType.value = document.getElementById('activity-type').value;
+  }
+  
+  // Modalı göster
+  modal.style.display = 'flex';
+}            
+            // Etkinlik kaydetme
+            function saveActivity(oldDay, oldTimeSlot) {
+                const currentClass = classNameInput.value;
+                const weeklySchedule = schedules[currentClass];
+                
+                const newDay = document.getElementById('edit-day').value;
+                const newTimeSlot = document.getElementById('edit-time-slot').value;
+                const subject = document.getElementById('edit-subject').value;
+                const activityType = document.getElementById('edit-activity-type').value;
+                
+                // Eski zaman dilimindeki etkinliği sil
+                if (weeklySchedule[oldDay] && weeklySchedule[oldDay][oldTimeSlot]) {
+                    delete weeklySchedule[oldDay][oldTimeSlot];
+                }
+                
+                // Yeni zaman dilimine etkinliği ekle
+                if (!weeklySchedule[newDay]) {
+                    weeklySchedule[newDay] = {};
+                }
+                weeklySchedule[newDay][newTimeSlot] = {
+                    subject: subject,
+                    type: activityType
+                };
+                
+                // Programı yeniden oluştur
+                renderSchedule();
+                
+                // Yerel depolamaya kaydet
+                saveToLocalStorage();
+                
+                showNotification('Etkinlik başarıyla kaydedildi!');
+            }
+            
+            // Etkinlik silme
+            function deleteActivity(day, timeSlot) {
+                const currentClass = classNameInput.value;
+                const weeklySchedule = schedules[currentClass];
+                
+                if (weeklySchedule[day] && weeklySchedule[day][timeSlot]) {
+                    delete weeklySchedule[day][timeSlot];
+                    renderSchedule();
+                    saveToLocalStorage();
+                    showNotification('Etkinlik silindi!');
+                }
+            }
+            
+            // Yerel depolamaya kaydet
+            function saveToLocalStorage() {
+                localStorage.setItem('classSchedules', JSON.stringify(schedules));
+                showNotification('Program başarıyla kaydedildi!');
+            }
+            
+            // Yerel depolamadan yükle
+            function loadFromLocalStorage() {
+                const savedSchedules = localStorage.getItem('classSchedules');
+                if (savedSchedules) {
+                    try {
+                        schedules = JSON.parse(savedSchedules);
+                        renderSchedule();
+                        showNotification('Kayıtlı programlar yüklendi!');
+                    } catch (e) {
+                        console.error('Yükleme hatası:', e);
+                        showNotification('Program yüklenirken hata oluştu!', 'error');
+                    }
+                } else {
+                    showNotification('Kayıtlı program bulunamadı!', 'error');
+                }
+            }
+            
+            // Programı sıfırla
+            function resetSchedule() {
+                if (confirm('Mevcut sınıfın programını sıfırlamak istediğinizden emin misiniz? Tüm veriler silinecek.')) {
+                    const currentClass = classNameInput.value;
+                    schedules[currentClass] = {
+                        'Pazartesi': {},
+                        'Salı': {},
+                        'Çarşamba': {},
+                        'Perşembe': {},
+                        'Cuma': {},
+                        'Cumartesi': {},
+                        'Pazar': {}
+                    };
+                    renderSchedule();
+                    saveToLocalStorage();
+                    showNotification('Program sıfırlandı!');
+                }
+            }
+            
+            // YAZDIRMA FONKSİYONU - TAMAMEN YENİLENDİ
+            function printSchedule() {
+                // Önce siyah beyaz modunu kaldır
+                document.body.classList.remove('bw-print');
+                
+                // Yazdırma işlemini başlat
+                window.print();
+            }
+            
+            // JPG İNDİRME FONKSİYONU - TAMAMEN YENİLENDİ
+            function downloadAsJPG() {
+                const scheduleContainer = document.querySelector('.schedule-container');
+                
+                if (!scheduleContainer) {
+                    showNotification('Program bulunamadı!', 'error');
+                    return;
+                }
+                
+                // html2canvas ile görüntü oluştur
+                html2canvas(scheduleContainer, {
+                    backgroundColor: '#ffffff',
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: false,
+                    logging: false
+                }).then(function(canvas) {
+                    try {
+                        // Canvas'ı JPG'ye dönüştür
+                        const imageData = canvas.toDataURL('image/jpeg', 0.9);
+                        
+                        // İndirme bağlantısı oluştur
+                        const link = document.createElement('a');
+                        link.download = `${classNameInput.value}-ders-programi.jpg`;
+                        link.href = imageData;
+                        
+                        // Bağlantıyı tıklat
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        
+                        showNotification('Program JPG olarak indirildi!');
+                    } catch (error) {
+                        console.error('JPG oluşturma hatası:', error);
+                        showNotification('JPG oluşturulurken hata oluştu!', 'error');
+                    }
+                }).catch(function(error) {
+                    console.error('Canvas oluşturma hatası:', error);
+                    showNotification('Görsel oluşturulamadı! Lütfen sayfayı yenileyin.', 'error');
+                });
+            }
+            
+            // SİYAH BEYAZ YAZDIRMA FONKSİYONU - TAMAMEN YENİLENDİ
+            function printBW() {
+                // Siyah beyaz modunu etkinleştir
+                document.body.classList.add('bw-print');
+                
+                // Yazdırma işlemini başlat
+                window.print();
+                
+                // Yazdırma sonrası siyah beyaz modunu kaldır
+                setTimeout(() => {
+                    document.body.classList.remove('bw-print');
+                }, 1000);
+            }
+            
+            // Etkinlik ekleme işlevi
+            function addActivity() {
+                const day = document.getElementById('day-select').value;
+                const timeSlot = document.getElementById('time-slot').value;
+                
+                // Gerekli alanların dolu olduğunu kontrol et
+                if (!day || !timeSlot) {
+                    showNotification('Lütfen gün ve saat aralığı seçin!', 'error');
+                    return;
+                }
+                
+                openEditModal(day, timeSlot);
+            }
+            
+            // Modal butonları için olay dinleyicileri
+            document.getElementById('save-edit').addEventListener('click', function() {
+                const currentDay = document.getElementById('edit-day').value;
+                const currentTime = document.getElementById('edit-time-slot').value;
+                saveActivity(currentDay, currentTime);
+                document.getElementById('edit-modal').style.display = 'none';
+            });
+            
+            document.getElementById('delete-activity').addEventListener('click', function() {
+                const currentDay = document.getElementById('edit-day').value;
+                const currentTime = document.getElementById('edit-time-slot').value;
+                deleteActivity(currentDay, currentTime);
+                document.getElementById('edit-modal').style.display = 'none';
+            });
+            
+            document.getElementById('cancel-edit').addEventListener('click', function() {
+                document.getElementById('edit-modal').style.display = 'none';
+            });
+            
+            // Modal dışına tıklanırsa kapat
+            document.getElementById('edit-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+            
+            // Ana butonlar için olay dinleyicileri
+            document.getElementById('add-activity').addEventListener('click', addActivity);
+            document.getElementById('save-schedule').addEventListener('click', saveToLocalStorage);
+            document.getElementById('load-schedule').addEventListener('click', loadFromLocalStorage);
+            document.getElementById('reset-schedule').addEventListener('click', resetSchedule);
+            document.getElementById('print-schedule').addEventListener('click', printSchedule);
+            document.getElementById('download-schedule').addEventListener('click', downloadAsJPG);
+            document.getElementById('bw-print').addEventListener('click', printBW);
+            
+            // İlk yükleme
+            populateSubjects();
+            loadFromLocalStorage();
+        });
+    </script>
+</body>
+</html>
